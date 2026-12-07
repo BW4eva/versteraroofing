@@ -59,17 +59,25 @@ async function main() {
   if (!health.connected) {
     const key = (process.env.NEXOFLOW_API_KEY || '').trim();
     const base = (process.env.NEXOFLOW_API_URL || 'https://nexoflow.net').replace(/\/+$/, '');
-    let answer = '';
-    try {
-      const res = await fetch(base + '/api/v1/content/posts?page=1&limit=1', {
-        headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
-      });
-      const body = await res.json().catch(() => ({}));
-      answer = `NexoFlow answered ${res.status}: ${body.error || 'no message'}`;
-    } catch (err) {
-      answer = `The request did not reach NexoFlow: ${err.message}`;
-    }
-    console.warn(`::warning::NexoFlow posts were not loaded. ${answer} (key starts with pk_live_: ${key.startsWith('pk_live_')})`);
+    const url = base + '/api/v1/content/posts?page=1&limit=1';
+    // What answered, and from where: the host, the status, the server and Cloudflare's ray ID (never the key).
+    const ask = async (withKey) => {
+      try {
+        const res = await fetch(url, {
+          headers: withKey ? { Authorization: 'Bearer ' + key, Accept: 'application/json' } : { Accept: 'application/json' },
+        });
+        const text = await res.text();
+        let message = '';
+        try { message = JSON.parse(text).error || ''; } catch { message = 'not JSON: ' + text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160); }
+        const h = (name) => res.headers.get(name) || '-';
+        return `${res.status} (${message || 'no message'}) server=${h('server')} cf-ray=${h('cf-ray')} cf-mitigated=${h('cf-mitigated')}`;
+      } catch (err) {
+        return `did not reach it: ${err.message}`;
+      }
+    };
+    const withKey = await ask(true);
+    const withoutKey = await ask(false);
+    console.warn(`::warning::NexoFlow posts were not loaded. ${new URL(url).host} with the key: ${withKey}. Without a key: ${withoutKey}. (key starts with pk_live_: ${key.startsWith('pk_live_')})`);
     return;
   }
 
