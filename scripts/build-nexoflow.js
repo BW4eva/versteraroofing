@@ -57,7 +57,19 @@ async function main() {
     process.exit(1);
   }
   if (!health.connected) {
-    console.warn('::warning::Could not reach NexoFlow with the API key provided. The site is deployed without NexoFlow posts. Check that the key is correct.');
+    const key = (process.env.NEXOFLOW_API_KEY || '').trim();
+    const base = (process.env.NEXOFLOW_API_URL || 'https://nexoflow.net').replace(/\/+$/, '');
+    let answer = '';
+    try {
+      const res = await fetch(base + '/api/v1/content/posts?page=1&limit=1', {
+        headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
+      });
+      const body = await res.json().catch(() => ({}));
+      answer = `NexoFlow answered ${res.status}: ${body.error || 'no message'}`;
+    } catch (err) {
+      answer = `The request did not reach NexoFlow: ${err.message}`;
+    }
+    console.warn(`::warning::NexoFlow posts were not loaded. ${answer} (key starts with pk_live_: ${key.startsWith('pk_live_')})`);
     return;
   }
 
