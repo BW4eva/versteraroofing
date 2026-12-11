@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="container header-content">
             <div class="logo">
                 <div class="logo-icon">
-                    <a href="index.html">
+                    <a href="/">
                     <picture>
                         <source type="image/png" srcset="assets/Verstera-Roofing_BLK-MULTI_ctr_transparent.png">
                         <img src="assets/Verstera-Roofing_BLK-MULTI_ctr_transparent.png" alt="Verstera Roofing Logo" height="150px" width="320px"/>
@@ -67,14 +67,14 @@ document.addEventListener('DOMContentLoaded', function() {
                             <li><a href="reviews-and-testimonials.html">Reviews & Testimonials</a></li>
                             <li><a href="trust-and-security.html">Trust and Security</a></li>
                             <li><a href="careers.html">Careers</a></li>
-                            <li><a href="index.html#about">About Us</a></li>
+                            <li><a href="/#about">About Us</a></li>
                         </ul>
                     </li>
                     <li class="tel"><a href="tel:5125406388">Call ✆</a></li>
                 </ul>
             </nav>
             <div class="mobile-contact-button">
-                <a href="index.html#contact" class="btn">Book Now</a>
+                <a href="/#contact" class="btn">Book Now</a>
             </div>
         </div>
     `;
