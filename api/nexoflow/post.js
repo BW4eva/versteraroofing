@@ -23,7 +23,27 @@ function jsonLd(data) {
   return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 }
 
-function renderPage({ title, description, robots, canonical, styles, body, schema, structuredData }) {
+function socialTags({ title, description, canonical, image }) {
+  if (!canonical) return '';
+  const imageUrl = image ? new URL(image, SITE_URL).href : '';
+  return `
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  ${description ? `<meta property="og:description" content="${escapeHtml(description)}" />` : ''}
+  <meta property="og:url" content="${escapeHtml(canonical)}" />
+  ${imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}" />` : ''}
+  <meta property="og:site_name" content="Verstera Roofing" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="${imageUrl ? 'summary_large_image' : 'summary'}" />
+  <meta name="twitter:title" content="${escapeHtml(title)}" />
+  ${description ? `<meta name="twitter:description" content="${escapeHtml(description)}" />` : ''}
+  ${imageUrl ? `<meta name="twitter:image" content="${escapeHtml(imageUrl)}" />` : ''}
+`;
+}
+
+function renderPage({ title, description, robots, canonical, image, styles, body, schema, structuredData }) {
   const metaPixel = blogSection(/<!-- Meta Pixel Code -->[\s\S]*?<!-- End Meta Pixel Code -->/);
   return `<!DOCTYPE html>
 <html lang="en">
@@ -34,6 +54,7 @@ function renderPage({ title, description, robots, canonical, styles, body, schem
   ${robots ? `<meta name="robots" content="${robots}">` : ''}
   <title>${escapeHtml(title)}</title>
   ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}" />` : ''}
+  ${socialTags({ title, description, canonical, image })}
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/x-icon" href="/assets/logo_pix/logo.ico" />
   ${styles ? `<style>${styles.replace(/<\/style/gi, '<\\/style')}</style>` : ''}
@@ -153,5 +174,6 @@ module.exports = async (req, res) => {
   cacheHeaders(res, true);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   if (robots) res.setHeader('X-Robots-Tag', robots);
-  res.end(renderPage({ title, description, robots, canonical, styles: post.contentStyles, body, schema, structuredData }));
+  const image = post.featuredImageUrl || '/assets/redshingles3.webp';
+  res.end(renderPage({ title, description, robots, canonical, image, styles: post.contentStyles, body, schema, structuredData }));
 };
