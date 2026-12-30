@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="logo-icon">
                     <a href="/">
                     <picture>
+                        <source type="image/webp" srcset="assets/Verstera-Roofing_BLK-MULTI_ctr_transparent-160h.webp">
                         <source type="image/png" srcset="assets/Verstera-Roofing_BLK-MULTI_ctr_transparent.png">
                         <img src="assets/Verstera-Roofing_BLK-MULTI_ctr_transparent.png" alt="Verstera Roofing Logo" height="150px" width="320px"/>
                     </picture>
